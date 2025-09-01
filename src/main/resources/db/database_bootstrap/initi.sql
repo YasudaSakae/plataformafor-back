@@ -1,0 +1,2 @@
+GRANT ALL PRIVILEGES ON forpdi_db.* TO 'forpdi'@'%';
+FLUSH PRIVILEGES;

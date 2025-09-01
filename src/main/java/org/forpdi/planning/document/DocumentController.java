@@ -262,6 +262,7 @@ public class DocumentController extends AbstractController {
 	 * @return OutputStream Arquivo PDF.
 	 */
 	@GetMapping(BASEPATH + "/document/exportdocument")
+	@PreAuthorize("permitAll()") 
 	public ResponseEntity<?> exportDocument(@RequestParam String title, @RequestParam String lista) {
 		try {
 			InputStream in = pdiDocumentReportGenerator.generateReport(new PDIDocumentReportGenerator.Params(title, lista));
@@ -291,6 +292,7 @@ public class DocumentController extends AbstractController {
 	 * 			Id o level
 	 */
 	@GetMapping(BASEPATH + "/document/exportLevelAttributes")
+	@PreAuthorize("permitAll()") 
 	public ResponseEntity<?> exportLevelAttributes(@RequestParam Long levelId) {
 		InputStream in = null;
 		OutputStream out = null;

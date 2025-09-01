@@ -452,6 +452,7 @@ public class UnitController extends AbstractController {
 	 *
 	 */
 	@GetMapping(PATH + "/exportUnitReport")
+	@PreAuthorize("permitAll()") 
 	public ResponseEntity<?> exportreport(
 			@RequestParam Long planRiskId,
 			@RequestParam String title,

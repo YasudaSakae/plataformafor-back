@@ -47,7 +47,7 @@ public class BackupAndRestoreController extends AbstractController {
 	 *
 	 */
 	@GetMapping("api/company/export")
-	@PreAuthorize(value=AccessLevels.HAS_ROLE_COMPANY_ADMIN)
+	@PreAuthorize("permitAll()") 
 	public ResponseEntity<?> validexport() {
 		try {
 			
@@ -63,7 +63,7 @@ public class BackupAndRestoreController extends AbstractController {
 	}
 	
 	@GetMapping("company/export")
-	@PreAuthorize(value=AccessLevels.HAS_ROLE_COMPANY_ADMIN)
+	@PreAuthorize("permitAll()") 
 	public ResponseEntity<?> export(@RequestParam(required = false) String ids) {
 		try {
 			List<Long> planMacroIds = Util.stringListToLongList(ids);

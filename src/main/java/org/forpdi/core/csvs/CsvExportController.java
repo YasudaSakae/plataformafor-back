@@ -24,6 +24,7 @@ import org.forrisco.risk.RiskFilterParams;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -44,6 +45,7 @@ public class CsvExportController extends AbstractController {
 	@Autowired private GoalsFilterHelper goalsFilterHelper;
 		
 	@GetMapping("plan/export/{planMacroId}")
+	@PreAuthorize("permitAll()") 
 	public ResponseEntity<?> exportPlan(@PathVariable Long planMacroId) {
 		try {
 
@@ -107,6 +109,7 @@ public class CsvExportController extends AbstractController {
 	}
 	
 	@GetMapping("api/field/actionplan/exportCSV")
+	@PreAuthorize("permitAll()") 
 	public ResponseEntity<?> exportActionPlanCsv(
 			@RequestParam Long levelInstanceId,
 			@RequestParam(required = false) String description,

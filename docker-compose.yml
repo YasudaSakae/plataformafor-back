@@ -1,6 +1,5 @@
-version: "3.2"
 services:
-  database:
+  forpdi-database:
     image: mysql:5.7
     container_name: platfor_database
     environment:
@@ -8,6 +7,7 @@ services:
       MYSQL_USER: ${DATABASE_USERNAME}
       MYSQL_PASSWORD: ${DATABASE_PASSWORD}
       MYSQL_DATABASE: ${DATABASE_NAME}
+      MYSQL_AUTHENTICATION_PLUGIN: mysql_native_password
     healthcheck:
       test: ["CMD", "mysqladmin" ,"ping", "-h", "localhost"]
       timeout: 20s
@@ -17,7 +17,15 @@ services:
     volumes:
       - db_data:/var/lib/mysql
       - ./src/main/resources/db/database_bootstrap:/docker-entrypoint-initdb.d
-
+    deploy:
+      resources:
+        limits:
+          memory: 1g
+    ulimits:
+      nproc: 65535
+      nofile:
+        soft: 65535
+        hard: 65535
 
   backend:
     build:
@@ -30,7 +38,7 @@ services:
       DATABASE_USERNAME: ${DATABASE_USERNAME}
       DATABASE_PASSWORD: ${DATABASE_PASSWORD}
       DATABASE_NAME: ${DATABASE_NAME}
-      DATABASE_HOST_PORT: ${DATABASE_HOST_PORT}
+      DATABASE_HOST_PORT: forpdi-database:3306
       RECAPTCHA_DISABLED: ${RECAPTCHA_DISABLED}
       RECAPTCHA_SECRET_KEY_V2: ${RECAPTCHA_SECRET_KEY_V2}
       AWS_CREDENTIALS_ACCESS_KEY: ${AWS_CREDENTIALS_ACCESS_KEY}
@@ -42,23 +50,40 @@ services:
       SECURITY_JWT_KEY: ${SECURITY_JWT_KEY}
       SECURITY_REFRESH_JWT_KEY: ${SECURITY_REFRESH_JWT_KEY}
       SERVER_PORT: ${SERVER_PORT}
+      SYS_BASEURL: ${SYS_BASEURL}
+      SYS_FRONTENDURL: ${SYS_FRONTENDURL}
     networks:
       - platfor_net
     depends_on:
-      - database
-
+      forpdi-database:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          memory: 3g
 
   frontend:
-    build: ../plataformafor-front
+    build:
+      context: ../plataformafor-front
+      args:
+        - REACT_APP_RECAPTCHA_DISABLED=${REACT_APP_RECAPTCHA_DISABLED}
+        - REACT_APP_RECAPTCHA_SITE_KEY_V2=${REACT_APP_RECAPTCHA_SITE_KEY_V2}
+        - REACT_APP_API_URL=${REACT_APP_API_URL}
     container_name: platfor_frontend
+    environment:
+      - REACT_APP_RECAPTCHA_DISABLED=${REACT_APP_RECAPTCHA_DISABLED}
+      - REACT_APP_RECAPTCHA_SITE_KEY_V2=${REACT_APP_RECAPTCHA_SITE_KEY_V2}
+      - REACT_APP_API_URL=${REACT_APP_API_URL}
+      - SYS_FRONTENDURL=${SYS_FRONTENDURL}
+      - SYS_BASEURL=${SYS_BASEURL}
     depends_on:
-      - backend
+      backend:
+        condition: service_started
     ports:
-      - 80:80
-      - 443:443
+      - 8081:80
+      - 8443:443
     networks:
       - platfor_net
-
 
 
 networks:
